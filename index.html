@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4c81">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Check List de Voo - Drone</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--line:#d8e2ee;--text:#102a43;--muted:#52677a;--primary:#0f4c81;--green:#85d85f;--orange:#ffa064;--red:#ff7b82;--blue:#35aeea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,var(--primary),#1f6fb2);color:white;padding:16px 18px;box-shadow:0 2px 12px rgba(0,0,0,.16)}
+header h1{font-size:20px;margin:0}header p{font-size:12px;margin:5px 0 0;opacity:.9}.wrap{max-width:860px;margin:16px auto;padding:0 14px 92px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px rgba(16,42,67,.08);margin-bottom:14px;overflow:hidden}.section-title{padding:12px 16px;color:white;font-weight:800;font-size:22px;text-align:center;text-transform:lowercase;letter-spacing:.5px}.green{background:var(--green)}.orange{background:var(--orange)}.red{background:var(--red)}.blue{background:var(--blue)}.items{padding:12px 14px}.item{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #edf2f7}.item:last-child{border-bottom:0}.item input{width:24px;height:24px;accent-color:var(--primary);margin:0;flex:0 0 auto}.item label{line-height:1.35;font-size:15px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.meta label{font-size:13px;font-weight:700;color:var(--muted)}.meta input,.meta textarea{width:100%;border:1px solid #c8d6e5;border-radius:10px;padding:10px;font-size:14px;background:white}.meta textarea{grid-column:1/-1;min-height:70px}.progress{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.bar{height:14px;background:#e8eef5;border-radius:30px;overflow:hidden}.fill{height:100%;width:0;background:var(--primary);transition:.2s}.actions{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;backdrop-filter:blur(8px)}button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer}.primary{background:var(--primary);color:white}.light{background:#eaf2f8;color:var(--primary)}.danger{background:#fdecea;color:#a61b1b}.small{font-size:12px;color:var(--muted);margin-top:8px}.sig{background:#fbfdff;border:1px dashed #9fb3c8;border-radius:12px;padding:10px}canvas{width:100%;height:130px;background:white;border:1px solid var(--line);border-radius:10px;touch-action:none}@media(max-width:650px){.meta{grid-template-columns:1fr}.section-title{font-size:20px}}@media print{header,.actions{display:none}.wrap{padding:0;margin:0}.card,.progress{box-shadow:none;page-break-inside:avoid}body{background:white}.item{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header><h1>Check List de Voo</h1><p>Aplicativo de apoio operacional para drones • Android e iOS • uso offline</p></header>
+<div class="wrap">
+  <div class="meta card" style="padding:14px">
+    <div><label>Operador / piloto remoto</label><input id="operador"></div>
+    <div><label>Drone / aeronave</label><input id="drone"></div>
+    <div><label>Data</label><input id="data" type="date"></div>
+    <div><label>Local da operação</label><input id="local"></div>
+    <textarea id="obs" placeholder="Observações da operação"></textarea>
+  </div>
+  <div class="progress"><strong>Progresso do checklist: <span id="pct">0%</span></strong><div class="bar"><div class="fill" id="fill"></div></div><div class="small" id="count">0 de 0 itens concluídos</div></div>
+  <main id="app"></main>
+  <div class="card" style="padding:14px"><h2 style="margin-top:0;color:var(--primary)">Assinatura / responsável</h2><input id="responsavel" placeholder="Nome do responsável" style="width:100%;border:1px solid #c8d6e5;border-radius:10px;padding:10px;margin-bottom:10px"><div class="sig"><canvas id="signatureCanvas"></canvas><button class="light" type="button" onclick="limparAssinatura()">Limpar assinatura</button></div></div>
+</div>
+<div class="actions"><button class="primary" onclick="window.print()">Salvar PDF</button><button class="light" onclick="salvar()">Salvar</button><button class="danger" onclick="limpar()">Limpar</button></div>
+<script>
+const sections=[
+ {title:'em casa',cls:'green',items:['Confira o clima - App UAV Forecast','Cheque a carga das baterias','Cheque a carga do controle','Atualização firmware','Atualização app','Cartão SD','Cabos','Pesquise a área de voo','Solicitação de voo no SARPAS','Docs obrigatórios (quando necessário)']},
+ {title:'antes de voar',cls:'orange',items:['Retire protetor do gimbal','Inspecione o drone','Confira encaixe das hélices','Confira encaixe das baterias','Calibre a bússola (quando necessário)','Confira o sinal do satélite','Aguarde atualizar o Home Point','Configure o RTH (Return to Home)','Ajuste a altura máxima de voo','Ajuste a distância máxima de voo']},
+ {title:'antes de pousar',cls:'red',items:['Observe obstáculos do entorno','Teste os controles','Paire o drone por 20 segundos e confira a estabilidade','Mantenha atenção à força do sinal','Permaneça com o drone na linha de visão']},
+ {title:'depois de pousar',cls:'blue',items:['Desligue o drone e o controle','Inspecione possíveis avarias no drone','Encaixe o protetor do gimbal']}
+];
+const app=document.getElementById('app');let idx=0;sections.forEach(sec=>{const card=document.createElement('section');card.className='card';card.innerHTML=`<div class="section-title ${sec.cls}">${sec.title}</div><div class="items"></div>`;const items=card.querySelector('.items');sec.items.forEach(txt=>{idx++;const id='ck'+idx;items.insertAdjacentHTML('beforeend',`<div class="item"><input type="checkbox" id="${id}"><label for="${id}">${txt}</label></div>`)});app.appendChild(card)});
+function atualizar(){const boxes=[...document.querySelectorAll('input[type=checkbox]')];const done=boxes.filter(b=>b.checked).length;const total=boxes.length;const p=total?Math.round(done/total*100):0;document.getElementById('pct').textContent=p+'%';document.getElementById('fill').style.width=p+'%';document.getElementById('count').textContent=`${done} de ${total} itens concluídos`;}
+document.addEventListener('change',e=>{if(e.target.matches('input,textarea')){atualizar();salvar(false)}});
+function salvar(alertar=true){const data={};document.querySelectorAll('input,textarea').forEach(el=>{if(el.id)data[el.id]=el.type==='checkbox'?el.checked:el.value});data.assinatura=canvas.toDataURL();localStorage.setItem('checklist_voo_drone',JSON.stringify(data));if(alertar)alert('Checklist salvo neste dispositivo.');}
+function carregar(){const raw=localStorage.getItem('checklist_voo_drone');if(raw){try{const data=JSON.parse(raw);Object.entries(data).forEach(([k,v])=>{const el=document.getElementById(k);if(el) el.type==='checkbox'?el.checked=v:el.value=v});if(data.assinatura){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,canvas.width,canvas.height);img.src=data.assinatura}}catch(e){}} if(!document.getElementById('data').value)document.getElementById('data').value=new Date().toISOString().slice(0,10);atualizar();}
+function limpar(){if(!confirm('Deseja limpar todo o checklist?'))return;localStorage.removeItem('checklist_voo_drone');document.querySelectorAll('input,textarea').forEach(el=>{el.type==='checkbox'?el.checked=false:el.value=''});document.getElementById('data').value=new Date().toISOString().slice(0,10);limparAssinatura();atualizar();}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
+const canvas=document.getElementById('signatureCanvas'),ctx=canvas.getContext('2d');function resizeCanvas(){const r=Math.max(devicePixelRatio||1,1),rect=canvas.getBoundingClientRect();canvas.width=rect.width*r;canvas.height=rect.height*r;ctx.scale(r,r);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#102a43'}let drawing=false,lx=0,ly=0;function pos(e){const rect=canvas.getBoundingClientRect(),t=e.touches&&e.touches[0];return{x:(t?t.clientX:e.clientX)-rect.left,y:(t?t.clientY:e.clientY)-rect.top}}function start(e){drawing=true;const p=pos(e);lx=p.x;ly=p.y}function draw(e){if(!drawing)return;e.preventDefault();const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y}function end(){drawing=false;salvar(false)}function limparAssinatura(){ctx.clearRect(0,0,canvas.width,canvas.height)}canvas.addEventListener('mousedown',start);canvas.addEventListener('mousemove',draw);window.addEventListener('mouseup',end);canvas.addEventListener('touchstart',start,{passive:false});canvas.addEventListener('touchmove',draw,{passive:false});window.addEventListener('touchend',end);window.addEventListener('load',()=>{resizeCanvas();carregar()});window.addEventListener('resize',resizeCanvas);
+</script>
+</body>
+</html>
